@@ -9,9 +9,18 @@ const validationData = ref(null)
 const myApplication = ref(null)
 
 const getValidationData = async () => {
-  const response = await axios.get(`${url}/api/v1/validations?token=${token}`)
-  validationData.value = response.data.validations
+  try {
+    const response = await axios.get(`${url}/api/v1/validations?token=${token}`)
+    validationData.value = response.data.validations
+    console.log(response)
+  } catch (error) {
+    if (error.status === 401) {
+      router.push({ name: 'Login' })
+      localStorage.removeItem('token')
+    }
+  }
 }
+
 const getMyApplication = async () => {
   const response = await axios.get(`${url}/api/v1/applications?token=${token}`)
   myApplication.value = response.data.vacancies

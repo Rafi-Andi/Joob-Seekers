@@ -34,14 +34,13 @@ class ValidationController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            "work_experience" => "required|string",
+            "work_experience" => "string",
             "job_category_id" => "required|exists:job_categories,id",
             "job_position" => "required|string",
             "reason_accepted" => "required|string"
         ]);
 
         $society = $request->get('society');
-
         if ($society->validation) {
             return response()->json([
                 "message" => "can only make one validation data request."

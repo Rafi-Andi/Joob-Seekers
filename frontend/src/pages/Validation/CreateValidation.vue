@@ -2,9 +2,11 @@
 import url from '@/lib/url'
 import router from '@/router'
 import axios from 'axios'
-import { onMounted, ref } from 'vue'
+import { onMounted, ref, watch } from 'vue'
 const token = localStorage.getItem('token')
 const categories = ref(null)
+
+const work_experience = ref(true)
 
 const getCategory = async () => {
   const response = await axios.get(`${url}/api/v1/category?token=${token}`)
@@ -13,21 +15,24 @@ const getCategory = async () => {
 }
 
 const formValidation = ref({
-  job_category_id: 0,
+  job_category_id: 1,
   job_position: '',
   reason_accepted: '',
   work_experience: '',
 })
 
-const loading  = ref(false)
+const loading = ref(false)
 
 const handleValidation = async () => {
   try {
     loading.value = true
     console.log(formValidation.value)
-    const response = await axios.post(`${url}/api/v1/validations?token=${token}`, formValidation.value)
+    const response = await axios.post(
+      `${url}/api/v1/validations?token=${token}`,
+      formValidation.value,
+    )
     alert(response.data.message)
-    router.push({name: 'DashboardIndex'})
+    router.push({ name: 'DashboardIndex' })
   } catch (error) {
     alert(error.response.data.message)
   } finally {
@@ -77,12 +82,13 @@ onMounted(() => {
             <div class="form-group">
               <div class="d-flex align-items-center mb-3">
                 <label class="mr-3 mb-0">Work Experiences ?</label>
-                <select class="form-control-sm">
-                  <option value="yes">Yes, I have</option>
-                  <option value="no">No</option>
+                <select class="form-control-sm" v-model="work_experience">
+                  <option :value="true">Yes, I have</option>
+                  <option :value="false">No</option>
                 </select>
               </div>
               <textarea
+              v-if="work_experience"
                 v-model="formValidation.work_experience"
                 class="form-control"
                 cols="30"
